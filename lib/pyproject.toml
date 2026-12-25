@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aptindex"
+version = "0.1.0"
+description = "A Python library for parsing and searching APT package indexes."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [
+    { name = "João" }
+]
+keywords = ["apt", "debian", "packages", "repository"]
+
+[tool.setuptools.packages.find]
+include = ["aptindex*"]
+
