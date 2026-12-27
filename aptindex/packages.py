@@ -12,7 +12,7 @@ class Packages:
     def Parseapt(cls, release, use_all_binary=False):
         instance = cls.__new__(cls)
 
-        instance.release = Path(release)
+        instance.release = Path(release).expanduser()
         instance.packages = []
         instance.architecture = platform.machine()
 
@@ -21,19 +21,30 @@ class Packages:
         return instance
 
     def load(self, use_all_binary=False):
-        base = self.release.parent
+        path = self.release
 
-        if use_all_binary:
-            indexes = base.glob("**/binary-*/Packages")
+        if path.is_file() and path.name == "Packages":
+            indexes = [path]
+
+        elif path.is_file():
+            base = path.parent
+
+            if use_all_binary:
+                indexes = base.glob("**/binary-*/Packages")
+            else:
+                indexes = base.glob(
+                    f"**/binary-{self.architecture}/Packages"
+                )
+
         else:
-            indexes = base.glob(
-                f"**/binary-{self.architecture}/Packages"
-            )
+            indexes = path.glob("**/binary-*/Packages")
 
         for index in indexes:
             content = index.read_text(encoding="utf-8")
 
-            for entry in content.strip().split("\n\n"):
+            entries = content.strip().split("\n\n")
+
+            for entry in entries:
                 if not entry.strip():
                     continue
 
